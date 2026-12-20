@@ -1,0 +1,45 @@
+name: Build SD Maid SE+ APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Unzip branding kit
+        run: unzip -o SD_Maid_SE+_Kit.zip
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - name: Run branding script
+        run: |
+          if [ -f "SD_Maid_SE_Plus_Kit/scripts/apply_branding.py" ]; then
+            python3 SD_Maid_SE_Plus_Kit/scripts/apply_branding.py || true
+          fi
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sdmaid-se-plus-debug-apk
+          path: "**/*.apk"
+         
